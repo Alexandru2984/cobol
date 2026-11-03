@@ -52,7 +52,7 @@ static int open_store(void) {
             return SQLITE_ERROR;
     }
     int version = pragma_number("PRAGMA user_version");
-    if (pragma_number("PRAGMA application_id") != APP_ID || version < 1 || version > 3)
+    if (pragma_number("PRAGMA application_id") != APP_ID || version < 1 || version > 4)
         return SQLITE_NOTADB;
     return SQLITE_OK;
 }

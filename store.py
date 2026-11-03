@@ -5,7 +5,7 @@ import sqlite3
 import stat
 
 APPLICATION_ID = 1279543122
-SUPPORTED_VERSIONS = {1, 2, 3}  # additive account/goal migrations; compatible core columns
+SUPPORTED_VERSIONS = {1, 2, 3, 4}  # additive finance migrations; compatible core columns
 CATEGORIES = {"Venituri", "Locuinta", "Mancare", "Hobby", "Utilitati"}
 
 

@@ -63,13 +63,18 @@ def accounts(db):
         + coalesce((SELECT sum(amount_cents) FROM transfers WHERE destination_id=a.id AND voided=0),0)
         - coalesce((SELECT sum(amount_cents) FROM transfers WHERE source_id=a.id AND voided=0),0) AS balance
         FROM accounts a ORDER BY a.active DESC,a.id""").fetchall()
-    reserved = {}
-    if db.execute("PRAGMA user_version").fetchone()[0] >= 3:
+    reserved, adjustments = {}, {}
+    version = db.execute("PRAGMA user_version").fetchone()[0]
+    if version >= 4:
+        adjustments = {row[0]: row[1] for row in db.execute("""SELECT account_id,sum(delta_cents)
+            FROM reconciliations WHERE applied=1 AND voided=0 GROUP BY account_id""")}
+    if version >= 3:
         reserved = {row[0]: row[1] for row in db.execute("""SELECT g.account_id,coalesce(sum(c.amount_cents),0)
             FROM savings_goals g LEFT JOIN goal_contributions c ON c.goal_id=g.id
             WHERE g.state='active' GROUP BY g.account_id""")}
-    return [{**dict(row), "reserved": reserved.get(row["id"], 0),
-             "available": max(0, row["balance"]-reserved.get(row["id"], 0))} for row in rows]
+    return [{**dict(row), "balance": row["balance"]+adjustments.get(row["id"], 0),
+             "adjustments": adjustments.get(row["id"], 0), "reserved": reserved.get(row["id"], 0),
+             "available": max(0, row["balance"]+adjustments.get(row["id"], 0)-reserved.get(row["id"], 0))} for row in rows]
 
 
 def goals(db):
