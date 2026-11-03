@@ -46,3 +46,18 @@ existente. Nicio integrare nouă nu primește secrete sau tranzacții financiare
 
 Activarea este condiționată de verificările tehnice de mai sus, backup și readiness.
 Autorizarea pentru continuarea și publicarea etapelor este cea din conversație.
+
+## Extindere: reconciliere
+
+Risc principal: ajustarea repetată a unui sold sau confirmarea unei comparații
+vechi. Previzualizarea este semnată și legată de cont/sesiune, cu termen de 15 minute;
+confirmarea recalculează datele relevante și reutilizează jurnalul de idempotentă.
+Diferențele constatate nu modifică solduri fără alegerea explicită a ajustării.
+Consecințele negative ori alocările fără acoperire necesită o bifă suplimentară.
+
+Snapshoturile nu se rescriu și nu se șterg; anulările sunt păstrate și respectă
+ordinea ajustărilor. Migrations verifică toate datele existente și secvențele ID,
+cu teste pentru modificări accidentale ale soldurilor inițiale. Traseul HTTP,
+datele de autentificare și furnizorii rămân aceiași. Probele folosesc date izolate;
+testele și deploy-ul pe acest VPS sunt rulate cu afinitate la un CPU și prioritate
+redusă. Verificarea serviciilor comune este de citire, fără restartarea botului sau cron.

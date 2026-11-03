@@ -165,8 +165,11 @@ def create_finance_blueprint(authorize, configured, work_dir):
     def invalid(error):
         session = session_token()
         is_goal = request.path.startswith("/goals")
+        back = "/goals" if is_goal else "/accounts"
+        if "/reconcil" in request.path and request.view_args and "key" in request.view_args:
+            back = f"/accounts/{request.view_args['key']}/reconcile"
         return render_template("finance_error.html", active="goals" if is_goal else "accounts", csrf=csrf_token(current_app.config["SECRET_KEY"], session),
-                               message=error.message, back="/goals" if is_goal else "/accounts"), error.status
+                               message=error.message, back=back), error.status
 
     @contextmanager
     def access(limits=None):
@@ -214,6 +217,7 @@ def create_finance_blueprint(authorize, configured, work_dir):
                 ORDER BY t.id DESC LIMIT 20 OFFSET ?""", ((selected-1)*20,)).fetchall()
             return page(session, "accounts.html", active="accounts", accounts=rows, edit=edit, transfers=transfers,
                         balance=sum(a["balance"] for a in rows), opening=sum(a["opening_cents"] for a in rows),
+                        adjustments=sum(a["adjustments"] for a in rows),
                         selected_page=selected, pages=pages, notice=query.get("notice", ""))
 
     @bp.post("/accounts/create")
@@ -395,4 +399,6 @@ def create_finance_blueprint(authorize, configured, work_dir):
             mutate(db, session, f"goal-status:{key}", fields, action)
             return redirect("/goals?notice=saved", code=303)
 
+    from reconciliation import register_routes
+    register_routes(bp,access,page)
     return bp

@@ -124,7 +124,7 @@ def health():
         try:
             with closing(sqlite3.connect(database.absolute().as_uri() + "?mode=ro", uri=True, timeout=1)) as db:
                 store_ok = (db.execute("PRAGMA application_id").fetchone()[0] == APPLICATION_ID
-                            and db.execute("PRAGMA user_version").fetchone()[0] in {3, 4})
+                            and db.execute("PRAGMA user_version").fetchone()[0] == 4)
                 db.execute("SELECT id,day,category,description,amount_cents FROM ledger LIMIT 0")
                 db.execute("SELECT account_id FROM ledger LIMIT 0")
                 db.execute("SELECT id,opening_cents FROM accounts LIMIT 0")

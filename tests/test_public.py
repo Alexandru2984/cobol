@@ -50,7 +50,7 @@ def test_private_data_and_indexing_stay_private(client):
     assert secret.encode() not in page.data
     private = client.get("/", headers=headers)
     assert secret.encode() in private.data
-    for path in ("/", "/?view=BUDGET", "/?view=RECURRING", "/accounts", "/goals", "/import", "/health", "/missing"):
+    for path in ("/", "/?view=BUDGET", "/?view=RECURRING", "/accounts", "/accounts/1/reconcile", "/goals", "/import", "/health", "/missing"):
         assert "noindex" in client.get(path, headers=headers).headers["X-Robots-Tag"]
 
 
@@ -109,10 +109,14 @@ def test_account_and_goal_names_never_leak_to_public_pages(client):
     _, headers = login(client)
     create_account(client, headers, name="PRIVATE-ACCOUNT-TEST", opening="100")
     create_goal(client, headers, name="PRIVATE-GOAL-TEST")
+    from test_reconciliation import compare,confirmation,confirm
+    preview = compare(client,headers,balance="100",note="PRIVATE-RECONCILIATION-NOTE")
+    assert confirm(client,headers,confirmation(preview,mode="check")).status_code==200
     for path in ("/about", "/guide", "/sitemap.xml", "/robots.txt"):
         response = client.get(path, headers=headers)
         assert b"PRIVATE-ACCOUNT-TEST" not in response.data
         assert b"PRIVATE-GOAL-TEST" not in response.data
+        assert b"PRIVATE-RECONCILIATION-NOTE" not in response.data
 
 
 def test_share_image_is_a_real_public_image(client):

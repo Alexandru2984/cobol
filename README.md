@@ -16,6 +16,7 @@ No database service, CDN fonts or JavaScript framework is required.
 - Add, edit and delete transactions with confirmation and redirect after saving.
 - CSV import with column mapping, previews, row validation, duplicate decisions and atomic, idempotent confirmation.
 - Cash/card/bank accounts, opening balances, per-account filters and internal transfers with reversal history.
+- Statement reconciliation with signed previews, explicit balance adjustments, reversals and warnings for changed historical balances.
 - Savings goals, deadlines, protected allocations, progress and completion without fictitious income or spending.
 - Income, expenses, net balance, savings rate and category summaries.
 - Weekly/monthly/yearly recurring plans, previews, pause/resume and occurrence deduplication.

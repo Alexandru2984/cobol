@@ -1,7 +1,8 @@
 # Stocare și migrare SQLite
 
 Tranzacțiile sunt în `data/ledger.sqlite3`, mod 0600, application_id 1279543122,
-user_version 1. Sumele sunt întregi în bani, niciodată float; ID-urile 1–999999 nu
+user_version 4. Versiunile aditive 2–4 adaugă conturi/transferuri, obiective și
+reconciliere; vezi `FINANCE.md` pentru compatibilitatea la rollback. Sumele sunt întregi în bani, niciodată float; ID-urile 1–999999 nu
 se reutilizează după ștergere. Datele, categoriile și limitele sumelor au constrângeri
 SQL. COBOL păstrează validarea, calculele, rapoartele și interfața; adaptorul C
 folosește exclusiv statement-uri pregătite și parametri legați. Importurile au o

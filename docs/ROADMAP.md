@@ -110,6 +110,15 @@ actualizat; numere de funcții corectate și legături de navigare. Teste pentru
 datelor private, SEO, migrare și toate fluxurile noi pe mobil/desktop. Dependabot
 configurat pentru actualizări propuse, fără merge automat.
 
-Urmează prioritar: reconciliere sold, categorii/etichete editabile, istoric pentru
+## Etapa 10 livrată: reconcilierea soldurilor
+
+Comparație cu extrasul la o dată aleasă, previzualizare semnată și verificare fără
+modificarea soldului. Ajustări confirmate explicit, distincte de venituri/cheltuieli,
+anulare cu istoric păstrat și protecție pentru alocările obiectivelor. Confirmările
+paralele nu dublează ajustarea, iar o previzualizare devenită veche se recalculează.
+Soldurile istorice modificate ulterior sunt semnalate. Schema 4 și verificarea tuturor
+datelor existente și secvențelor ID înaintea fiecărui COMMIT de migrare.
+
+Urmează prioritar: categorii/etichete editabile, istoric pentru
 tranzacții șterse; apoi identitate Unix dedicată, backup offsite și alertare externă.
 Publicarea în GitHub și observarea indexării nu sunt echivalente cu verificarea locală.

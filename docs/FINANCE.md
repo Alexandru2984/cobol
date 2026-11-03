@@ -7,7 +7,7 @@ din `migrations/` sunt sursa comună pentru upgrade și constantele native gener
 `python3 ops/generate-schema.py --check` detectează diferențele dintre ele.
 
 Soldul unui cont este sold inițial + tranzacții + transferuri primite − transferuri
-trimise, fără transferurile anulate. Soldul inițial nu este venit. Un transfer este
+trimise + ajustări confirmate, fără operațiile anulate. Soldul inițial nu este venit. Un transfer este
 un singur rând cu două referințe de cont și nu apare în registrul de venituri și
 cheltuieli, rapoartele pe categorii sau bugete. Transferurile nu execută plăți bancare.
 Toate conturile folosesc moneda registrului existent; nu există schimb valutar implicit.
@@ -39,6 +39,11 @@ release-urile SQLite care acceptă numai versiunea 1 nu sunt alternative de roll
 Datele noi rămân în bază la revenirea de cod. Backupul și restaurarea includ întregul
 set SQLite/ISAM, verificat împreună. Nu se combină fișiere din momente diferite.
 
+Pentru schema 4, folosește **`6e72808` sau un release ulterior compatibil** la rollback.
+Acest release include ajustările confirmate în sold și disponibil, chiar dacă nu
+afișează încă pagina nouă de reconciliere. Release-urile anterioare nu reprezintă
+o revenire sigură după aplicarea unei ajustări.
+
 ## Obiective de economisire — schema 3
 
 `savings_goals` definește un nume, cont, țintă și termen opțional. Alocările sunt
@@ -64,3 +69,42 @@ azi; nu presupune venituri viitoare și nu este o prognoză a disponibilului ban
 Calculele și afișarea sumelor folosesc întregi în bani, inclusiv rotunjirea în sus a
 unei sugestii lunare. Formularele de obiective folosesc aceleași nonce-uri semnate,
 CSRF, verificare de sesiune, tranzacții și audit atomic precum transferurile.
+
+## Reconcilierea extraselor — schema 4
+
+`reconciliations` păstrează data extrasului, soldul declarat, soldul calculat la
+verificare, diferența, nota și autorul/timpul confirmării. Comparația însumează soldul
+inițial, tranzacțiile, transferurile și ajustările confirmate până la data extrasului,
+inclusiv. Operațiile ulterioare rămân în soldul total al contului, fiind excluse numai
+din comparația istorică. Nu se acceptă extrase datate în viitor.
+
+Previzualizarea nu salvează înregistrări noi. Un token semnat, legat de sesiune și
+cont, expiră în 15 minute. La confirmare se recalculează soldul istoric, soldul total,
+alocările și starea contului sub lock și BEGIN IMMEDIATE. Dacă valorile relevante
+pentru decizie s-au schimbat, serverul răspunde 409 cu o previzualizare nouă. Aceasta
+este o verificare a valorilor economice; nu pretinde să detecteze fiecare editare
+fără efect asupra acestora. Nonce-ul financiar asigură idempotenta confirmării.
+
+Utilizatorul poate salva doar constatarea, fără schimbarea soldului. Ajustarea se
+aplică exclusiv prin butonul dedicat și este un obiect separat, nu un venit sau o
+cheltuială. Soldul și disponibilul includ suma ajustărilor aplicate și neanulate;
+rapoartele și bugetele continuă să urmărească tranzacțiile reale. Ajustările care lasă
+sold negativ sau alocări fără acoperire cer o confirmare suplimentară. Datele
+originale, recipisa și evenimentul de audit au același COMMIT.
+
+Snapshoturile sunt imuabile, iar ștergerea lor este refuzată prin trigger. Anularea
+marchează obiectul și timpul anulării, păstrând datele comparate. Nu se poate anula
+o ajustare cât timp există ajustări ulterioare active; se lucrează în ordine inversă.
+O ajustare istorică este refuzată până la anularea ajustărilor ulterioare. Înregistrările
+de verificare fără efect asupra soldului se pot păstra sau anula independent.
+
+Istoricul este paginat și afișează diferențele dintre extrasul salvat și soldul care
+rezultă acum pentru aceeași dată. Astfel, o tranzacție retroactivă sau o corecție
+ulterioară nu lasă impresia că un sold vechi este încă reconciliat. Soldurile pentru
+pagina de istoric se calculează dintr-un singur flux agregat, fără încărcarea întregului
+registru în memorie. Pentru restaurare se folosește snapshotul SQLite/ISAM complet.
+
+Upgrade-ul verifică acum toate tabelele și coloanele existente înaintea fiecărei
+etape, nu numai câmpurile principale ale tranzacțiilor. Sunt verificate și secvențele
+ID originale. O modificare neintenționată a soldului inițial, alocărilor, atribuirilor
+de cont sau a istoricului produce rollback înainte de COMMIT.
