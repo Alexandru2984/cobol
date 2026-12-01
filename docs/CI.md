@@ -17,6 +17,8 @@ limitate la citirea codului; Actions sunt fixate la SHA-uri de commit.
 - Adaptorul C este verificat cu GCC `-Wall -Wextra -Werror` înaintea compilării native.
 - Axe pentru reguli WCAG 2 A/AA și 2.1 AA pe fluxurile principale. Scanarea automată
   completează verificările manuale; nu constituie certificare de accesibilitate.
+- Contrastul butonului de login este măsurat cadru cu cadru la trecerea între
+  tema luminoasă și cea întunecată, inclusiv imediat după schimbare.
 - Rapoarte JUnit, audit JSON, accesibilitate JSON și capturi păstrate 7 zile.
 
 Un test de timeout folosește acum interpreterul testat (`sys.executable`), inclusiv

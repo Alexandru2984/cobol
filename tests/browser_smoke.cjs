@@ -14,7 +14,7 @@ const output = process.env.LEDGER_SCREENSHOT_DIR || '/tmp';
  const accessibilityResults=[];
  const checkAccessibility=async(name)=>{
   const result=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21aa']).analyze();
-  const violations=result.violations.map(item=>({id:item.id,impact:item.impact,help:item.helpUrl,targets:item.nodes.map(node=>node.target)}));
+  const violations=result.violations.map(item=>({id:item.id,impact:item.impact,help:item.helpUrl,targets:item.nodes.map(node=>node.target),details:item.nodes.map(node=>node.failureSummary)}));
   accessibilityResults.push({name,violations});
   fs.writeFileSync(path.join(output,'accessibility.json'),JSON.stringify(accessibilityResults,null,2));
   assert.deepEqual(violations,[],`Accessibility violations on ${name}`);
@@ -48,6 +48,27 @@ const output = process.env.LEDGER_SCREENSHOT_DIR || '/tmp';
  }
  await page.goto(base + '/');
  await checkAccessibility('login');
+ const themeContrast=await page.getByRole('button',{name:'Intra in cont'}).evaluate(async button=>{
+  const luminance=color=>color.match(/[\d.]+/g).slice(0,3).map(Number).map(value=>{
+   const channel=value/255;
+   return channel<=.04045?channel/12.92:((channel+.055)/1.055)**2.4;
+  }).reduce((sum,value,index)=>sum+value*[.2126,.7152,.0722][index],0);
+  const samples=[];
+  for(let change=0;change<2;change++) {
+   document.querySelector('[data-theme-toggle]').click();
+   const start=performance.now();
+   do {
+    const style=getComputedStyle(button);
+    const foreground=luminance(style.color),background=luminance(style.backgroundColor);
+    samples.push({theme:document.documentElement.dataset.theme,foreground:style.color,background:style.backgroundColor,
+     ratio:(Math.max(foreground,background)+.05)/(Math.min(foreground,background)+.05)});
+    await new Promise(requestAnimationFrame);
+   } while(performance.now()-start<200);
+  }
+  return samples;
+ });
+ assert.deepEqual([...new Set(themeContrast.map(sample=>sample.theme))],['dark','light']);
+ assert.deepEqual(themeContrast.filter(sample=>sample.ratio<4.5),[],'Button contrast during theme changes');
  await page.screenshot({path:path.join(output, 'ledger-login-desktop.png'),fullPage:true});
  await page.getByLabel('Utilizator',{exact:true}).fill('tester');
  await page.getByLabel('Parola',{exact:true}).fill('test-only-password');
