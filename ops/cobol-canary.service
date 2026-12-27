@@ -5,8 +5,8 @@ Wants=network-online.target
 
 [Service]
 Type=simple
-User=micu
-Group=www-data
+User=svc-cobol
+Group=svc-cobol
 WorkingDirectory=/srv/canary/cobol.micutu.com/app
 EnvironmentFile=/srv/canary/cobol.micutu.com/app/.env
 Environment=LEDGER_BIN=/srv/canary/cobol.micutu.com/current/ledger.cgi
@@ -40,3 +40,6 @@ ReadWritePaths=/srv/canary/cobol.micutu.com/app/data
 
 [Install]
 WantedBy=multi-user.target
+
+[Service]
+Environment=HOME=/tmp
