@@ -82,6 +82,8 @@ sudo -n /usr/local/sbin/cobol-ledger-backup
 ln -s -- "$release" "$RELEASES_DIR/.current-next"
 mv -Tf -- "$RELEASES_DIR/.current-next" "$CURRENT"
 activated=1
+# The private release is readable only by the owner and the production identity.
+setfacl -R -P -m u:svc-cobol:rX "$release"
 sudo -n systemctl restart "$SERVICE"
 healthy=0
 for _attempt in {1..20}; do
